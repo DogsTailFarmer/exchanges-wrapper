@@ -13,7 +13,7 @@ from decimal import Decimal, ROUND_HALF_DOWN
 import inspect
 
 from exchanges_wrapper.http_client import HttpClient
-from exchanges_wrapper.errors import ExchangePyError, ExchangeError
+from exchanges_wrapper.errors import ExchangePyError, ExchangeError, HTTPError
 from exchanges_wrapper.web_sockets import UserEventsDataStream, \
     MarketEventsDataStream, \
     BfxPrivateEventsDataStream, \
@@ -800,6 +800,8 @@ class Client:
                 fallback_warning(self.exchange, symbol)
                 route = "/api/v3/order/test" if test else ORDER_ENDPOINT
                 binance_res = await self.http.send_api_call(route, "POST", data=params, signed=True)
+            elif binance_res.get('status') == 400:
+                raise HTTPError(binance_res.get('error'))
         elif self.exchange == 'bitfinex':
             params = {
                 "type": "EXCHANGE LIMIT",
@@ -931,6 +933,8 @@ class Client:
                     params=params,
                     signed=True,
                 )
+            elif b_res.get('status') == 400:
+                raise HTTPError(b_res.get('error'))
         elif self.exchange == 'bitfinex':
             params = {}
             if order_id:
@@ -1031,6 +1035,8 @@ class Client:
                     params=params,
                     signed=True,
                 )
+            elif binance_res.get('status') == 400:
+                raise HTTPError(binance_res.get('error'))
         elif self.exchange == 'bitfinex':
             if not order_id:
                 raise ValueError(
@@ -1416,7 +1422,6 @@ class Client:
                 signed=True,
                 **params,
             )
-            logger.debug(f"transfer_to_master.res: {res}")
             if res and isinstance(res, list) and res[6] == 'SUCCESS':
                 binance_res = {"txnId": res[0]}
         elif self.exchange == 'huobi':

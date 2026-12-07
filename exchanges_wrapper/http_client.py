@@ -40,7 +40,8 @@ class HttpClient:
         'session',
         '_session_mutex',
         'ex_imps',
-        'rate_limit_handler'
+        'rate_limit_handler',
+        '_connector'
     )
 
     def __init__(self, params: dict):
@@ -68,12 +69,22 @@ class HttpClient:
         }
 
     async def _create_session_if_required(self):
-        if not self.session:
+        if not self.session or self.session.closed:
             async with self._session_mutex:
-                self.session = aiohttp.ClientSession(trust_env=True, timeout=TIMEOUT)
+                if not self.session or self.session.closed:
+                    connector = aiohttp.TCPConnector(
+                        ttl_dns_cache=60,
+                        use_dns_cache=True,
+                        keepalive_timeout=60
+                    )
+                    self.session = aiohttp.ClientSession(
+                        connector=connector,
+                        trust_env=True,
+                        timeout=TIMEOUT
+                    )
 
     async def close_session(self):
-        if self.session:
+        if self.session and not self.session.closed:
             await self.session.close()
             self.session = None
 
@@ -164,9 +175,9 @@ class HttpClient:
                     self.rate_limit_handler.update(path, response.headers)
 
                 return await self.handle_errors(response, path)
-        except (aiohttp.ClientConnectionError, asyncio.exceptions.TimeoutError):
+        except (aiohttp.ClientConnectionError, asyncio.exceptions.TimeoutError) as ex:
             await self.close_session()
-            raise ExchangeError("HTTP ClientConnectionError, the connection will be restored")
+            raise ExchangeError(f"{ex}, the connection will be restored")
 
     async def _binance_request(self, path, method, signed, send_api_key, endpoint, timeout, **kwargs):
         _endpoint = endpoint or self.endpoint

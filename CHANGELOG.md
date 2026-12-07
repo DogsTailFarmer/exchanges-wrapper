@@ -1,3 +1,8 @@
+## 2.2.8 2026-12-07
+📦 build(deps): upgrade `crypto-ws-api` to 2.2.0 and `pyotp` to 2.12.4
+🔧 fix(http_client): recreate `aiohttp.ClientSession` with `TCPConnector` when closed, include exception detail in `ExchangeError`
+🐛 fix(client): raise `HTTPError` on 400 status in `create_order`, `cancel_order`, `fetch_order`;
+
 ## 2.2.7 2026-11-04
 🐛 fix(huobi.py): replace `dict` with `{}` for `assets` initialization
 
