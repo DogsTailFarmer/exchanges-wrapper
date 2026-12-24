@@ -334,6 +334,8 @@ class MarketEventsDataStream(EventsDataStream):
                 elif 'kline_' in ch_type:
                     ch_type = ch_type.replace('kline_', 'candles_')
                     tf = ch_type.split('_')[1]
+                    if tf.endswith(("d", "w")):
+                        tf = tf.upper()
                     request = {'event': 'subscribe', 'channel': 'candles', 'key': f"trade:{tf}:{symbol}"}
                 elif ch_type == 'depth5':
                     ch_type = 'book'

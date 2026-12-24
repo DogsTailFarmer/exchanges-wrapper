@@ -1,3 +1,8 @@
+## 2.2.9 2026-12-24
+✨ feat(web_sockets): uppercase timeframe for daily/weekly candles in subscribe channel key
+📦 build(deps): bump `crypto-ws-api` to 2.2.1 and `pyotp` to 2.12.5
+🎨 style(exch_srv): tidy **noinspection** directives on **remove_client** and **Martin**
+
 ## 2.2.8 2026-12-07
 📦 build(deps): upgrade `crypto-ws-api` to 2.2.0 and `pyotp` to 2.12.4
 🔧 fix(http_client): recreate `aiohttp.ClientSession` with `TCPConnector` when closed, include exception detail in `ExchangeError`

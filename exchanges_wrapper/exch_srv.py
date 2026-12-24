@@ -86,10 +86,10 @@ class OpenClient:
 
     @classmethod
     def remove_client(cls, _id):
-        # noinspection PyTypeHints
         cls.open_clients[:] = [i for i in cls.open_clients if id(i) != _id]
 
-# noinspection PyPep8Naming,PyMethodMayBeStatic
+
+# noinspection PyMethodMayBeStatic,method-overriding
 class Martin(mr.MartinBase):
     rate_limit_reached_time = 0
     rate_limiter = None
